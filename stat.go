@@ -35,7 +35,7 @@ type StatFrequencyResult struct {
 	Interval float64              `json:"interval"`
 }
 
-// Mean function returns the mean or average Value from a slice of type float.
+// Mean function returns the mean or average ItemValue from a slice of type float.
 func Mean[T Number](arr []T) float64 {
 	var sum = 0.00
 	arrLength := len(arr)
@@ -55,7 +55,7 @@ func GeometricMean[T Number](arr []T) float64 {
 	return math.Pow(multi, float64(1/arrLength))
 }
 
-// Median function returns the mid or median Value from a slice of type float.
+// Median function returns the mid or median ItemValue from a slice of type float.
 func Median[T Number](arr []T) float64 {
 	// sort numbers, ascending order
 	sort.SliceStable(arr, func(i, j int) bool { return arr[i] < arr[j] })
@@ -71,7 +71,7 @@ func Median[T Number](arr []T) float64 {
 	return float64((arr[medianIndex1] + arr[medianIndex2]) / 2)
 }
 
-// Mode function returns the mode(most frequently occurring Value(s)) of a slice of type float.
+// Mode function returns the mode(most frequently occurring ItemValue(s)) of a slice of type float.
 func Mode[T Number](arr []T) []CounterValue[T] {
 	// Obtain the counter values for the arr items
 	result := ArrayValue[T](arr)
@@ -83,7 +83,7 @@ func Mode[T Number](arr []T) []CounterValue[T] {
 		counters = append(counters, cVal.Count)
 	}
 	max := Max(counters)
-	// compute mode/modes, i.e. modal Value greater than 1
+	// compute mode/modes, i.e. modal ItemValue greater than 1
 	if max > 1 {
 		for _, cVal := range arrCounters {
 			if cVal.Count == max {
@@ -100,7 +100,7 @@ func Range[T Number](arr []T) T {
 	return max - min
 }
 
-// Variance function returns the variance of the mean-square-Value from a slice of type float.
+// Variance function returns the variance of the mean-square-ItemValue from a slice of type float.
 func Variance[T Number](arr []T) float64 {
 	meanSquareSum := 0.00
 	arrLength := len(arr)
@@ -111,7 +111,7 @@ func Variance[T Number](arr []T) float64 {
 	return meanSquareSum / float64(arrLength)
 }
 
-// SampleStandardDeviation function returns the standard-deviation Value from a sample-data of slice of type float.
+// SampleStandardDeviation function returns the standard-deviation ItemValue from a sample-data of slice of type float.
 func SampleStandardDeviation[T Number](arr []T) float64 {
 	deltaSquareSum := 0.00
 	arrLength := len(arr)
@@ -122,7 +122,7 @@ func SampleStandardDeviation[T Number](arr []T) float64 {
 	return math.Sqrt(deltaSquareSum / float64(arrLength-1))
 }
 
-// PopulationStandardDeviation function returns the standard-deviation Value from a population/complete-data of slice of type float.
+// PopulationStandardDeviation function returns the standard-deviation ItemValue from a population/complete-data of slice of type float.
 func PopulationStandardDeviation[T Number](arr []T) float64 {
 	deltaSquareSum := 0.00
 	arrLength := len(arr)
@@ -133,9 +133,9 @@ func PopulationStandardDeviation[T Number](arr []T) float64 {
 	return math.Sqrt(deltaSquareSum / float64(arrLength))
 }
 
-// Min function returns the minimum Value from a slice of type T (int or float).
+// Min function returns the minimum ItemValue from a slice of type T (int or float).
 func Min[T Number](arr []T) T {
-	// set initial max Value
+	// set initial max ItemValue
 	max := arr[0]
 	// compute min and max values
 	for _, val := range arr {
@@ -146,9 +146,9 @@ func Min[T Number](arr []T) T {
 	return max
 }
 
-// Max function returns the maximum Value from a slice of type T (int or float).
+// Max function returns the maximum ItemValue from a slice of type T (int or float).
 func Max[T Number](arr []T) T {
-	// set initial max Value
+	// set initial max ItemValue
 	max := arr[0]
 	// compute min and max values
 	for _, val := range arr {

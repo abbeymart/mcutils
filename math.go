@@ -21,7 +21,7 @@ func Fibos(num uint) []uint {
 	return fiboArray
 }
 
-// NaturalNumbers function generates series positive numbers from 0 up to specified limit (num).
+// NaturalNumbers function generates series positive numbers from 0 up to a specified limit (num).
 func NaturalNumbers(num uint, cntChannel chan<- uint) {
 	// use channels to implement generator to send/yield/generate natural numbers
 	var cnt uint
@@ -33,8 +33,8 @@ func NaturalNumbers(num uint, cntChannel chan<- uint) {
 	}
 }
 
-// FactorialTail function returns the factorial Value from 1 to the specified limit (num).
-// Accumulator Value should be set to initial value of 1
+// FactorialTail function returns the factorial ItemValue from 1 to the specified limit (num).
+// Accumulator ItemValue should be set to initial value of 1
 func FactorialTail(num uint, acc uint) uint {
 	if acc < 1 {
 		acc = 1
@@ -46,7 +46,7 @@ func FactorialTail(num uint, acc uint) uint {
 	return FactorialTail(num-1, num*acc)
 }
 
-// FactNumGen function generates series of the factorial Value of 1 to num.
+// FactNumGen function generates series of the factorial ItemValue of 1 to num.
 func FactNumGen(num uint, factChannel chan<- int) {
 	var x int
 	for x = 1; x <= int(num); x++ {
@@ -57,7 +57,7 @@ func FactNumGen(num uint, factChannel chan<- int) {
 	}
 }
 
-// Factorial function returns the factorial Value of 1 to num, using number-generator via channel.
+// Factorial function returns the factorial ItemValue of 1 to num, using number-generator via a channel.
 func Factorial(num uint) int {
 	// using the generator function, via channel, no recursion
 	result := 1
@@ -69,7 +69,7 @@ func Factorial(num uint) int {
 	return result
 }
 
-// FactorialGen2 function returns the factorial Value of 1 to num, using simple iteration method.
+// FactorialGen2 function returns the factorial ItemValue of 1 to num, using simple iteration method.
 func FactorialGen2(num uint) int {
 	// using number-series, no recursion
 	result := 1
@@ -97,9 +97,9 @@ func FiboTail(num int, current int, next int) int {
 	return FiboTail(num-1, next, current+next)
 }
 
-// FiboArray function returns the slice of pairs of fibonacci numbers.
+// FiboArray function returns the slice of pairs fibonacci numbers.
 func FiboArray(num uint, result [][]uint) {
-	// no recursion, memoization using array
+	// no recursion, memoization using an array
 	result = [][]uint{}
 	var a, b uint = 0, 1
 	for i := 0; i < int(num); i++ {
@@ -108,7 +108,7 @@ func FiboArray(num uint, result [][]uint) {
 	}
 }
 
-// FiboSeries function generates series of fibonacci numbers up to the specified limit (num).
+// FiboSeries function generates a series of fibonacci numbers up to the specified limit (num).
 func FiboSeries(num uint, fiboChannel chan<- uint) {
 	// initial pairs / values
 	var a, b uint = 0, 1
@@ -142,7 +142,7 @@ func IsPrime(n int) bool {
 	// prime number count algorithm condition
 	s := math.Floor(math.Sqrt(float64(n)))
 	for x := 2; x <= int(s); x++ {
-		//Perform remainder of n for all numbers from 2 to s(short-algorithm-Value)/n-1
+		//Perform the remainder of n for all numbers from 2 to s (short-algorithm-ItemValue)/n-1
 		if n%x == 0 {
 			return false
 		}

@@ -1,8 +1,12 @@
 # Historical logs
 
-- TODO: refactor, add test cases & test | update stat & go-helper functions
+- TODO: refactor, add test cases and test | update stat and go-helper functions
 
-## Version 0.2.1
+## Version 0.3.0
+- Release date: June 07, 2026
+- Updated-deps-mctest_v0.8.0-refactor-methods-rewrite-testcases-v0.3.0
+
+## Version 0.2.1 (skipped)
 - Release date: TBD
 - Refactor-methods-and-test-v0.2.1
 

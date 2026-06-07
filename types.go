@@ -66,7 +66,7 @@ type Supplier[R ValueType] func() R
 type Comparator[T ValueType] func(val1 T, val2 T) int
 
 type StringType struct {
-	Value string `json:"Value"`
+	Value string `json:"ItemValue"`
 }
 type FloatType struct {
 	Value float64 `json:"value"`
@@ -93,16 +93,16 @@ type GenericSlice[T ValueType] []T
 //type FloatSliceType []float64
 
 type BoolSliceType struct {
-	Value []bool `json:"Value"`
+	Value []bool `json:"ItemValue"`
 }
 
 //type BoolSliceType []bool
 
 type IntSliceType struct {
-	Value []int `json:"Value"`
+	Value []int `json:"ItemValue"`
 }
 type GenericSliceType[T ValueType] struct {
-	Value []T `json:"Value"`
+	Value []T `json:"ItemValue"`
 }
 
 type QuartilesType struct {

@@ -117,7 +117,7 @@ func (arr *GenericSliceType[T]) All(testFunc TestFuncType[T]) bool {
 
 // include result address/pointer as method parameter to improve performance
 
-// Map method returns the mapped-slice-Value, of type T, based on the mapFunc [generic].
+// Map method returns the mapped-slice-ItemValue, of type T, based on the mapFunc [generic].
 func (arr *GenericSliceType[T]) Map(mapFunc func(T) T, result []T) {
 	result = []T{}
 	for _, v := range arr.Value {
@@ -125,7 +125,7 @@ func (arr *GenericSliceType[T]) Map(mapFunc func(T) T, result []T) {
 	}
 }
 
-// MapGen returns series of the mapped-Value, of type T, based on the mapFunc [generic].
+// MapGen returns series of the mapped-ItemValue, of type T, based on the mapFunc [generic].
 func (arr *GenericSliceType[T]) MapGen(mapFunc func(T) T, mapChan chan<- T) {
 	for _, v := range arr.Value {
 		mapChan <- mapFunc(v)
@@ -135,7 +135,7 @@ func (arr *GenericSliceType[T]) MapGen(mapFunc func(T) T, mapChan chan<- T) {
 	}
 }
 
-// MapInt method returns the mapped-slice-Value of type int, based on the mapFunc.
+// MapInt method returns the mapped-slice-ItemValue of type int, based on the mapFunc.
 func (arr *IntSliceType) MapInt(mapFunc func(int) int, result []int) {
 	result = []int{}
 	for _, v := range arr.Value {
@@ -143,7 +143,7 @@ func (arr *IntSliceType) MapInt(mapFunc func(int) int, result []int) {
 	}
 }
 
-// MapFloat method returns the mapped-slice-Value, of type float64, based on the mapFunc.
+// MapFloat method returns the mapped-slice-ItemValue, of type float64, based on the mapFunc.
 func (arr *FloatSliceType) MapFloat(mapFunc func(float64) float64, result []float64) {
 	result = []float64{}
 	for _, v := range arr.Value {
@@ -151,7 +151,7 @@ func (arr *FloatSliceType) MapFloat(mapFunc func(float64) float64, result []floa
 	}
 }
 
-// MapString method returns the mapped-slice-Value, of type string, based on the mapFunc.
+// MapString method returns the mapped-slice-ItemValue, of type string, based on the mapFunc.
 func (arr *StringSliceType) MapString(mapFunc func(string) string, result []string) {
 	result = []string{}
 	for _, v := range arr.Value {
@@ -159,7 +159,7 @@ func (arr *StringSliceType) MapString(mapFunc func(string) string, result []stri
 	}
 }
 
-// Filter method returns the filtered-slice-Value, of type T, based on the filterFunc [generic].
+// Filter method returns the filtered-slice-ItemValue, of type T, based on the filterFunc [generic].
 func (arr *GenericSliceType[T]) Filter(filterFunc func(T) bool, result []T) {
 	result = []T{}
 	for _, v := range arr.Value {
@@ -169,7 +169,7 @@ func (arr *GenericSliceType[T]) Filter(filterFunc func(T) bool, result []T) {
 	}
 }
 
-// FilterGen method returns series filtered-Value, of type T, based on the filterFunc [generic].
+// FilterGen method returns series filtered-ItemValue, of type T, based on the filterFunc [generic].
 func (arr *GenericSliceType[T]) FilterGen(filterFunc func(T) bool, filterChan chan<- T) {
 	for _, v := range arr.Value {
 		if filterFunc(v) {

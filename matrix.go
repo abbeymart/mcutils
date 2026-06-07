@@ -136,7 +136,7 @@ func SubtractMultipleMatrices[T float64 | int64](matrices [][][]T, result [][]T)
 	return nil
 }
 
-// AddScalarMatrix function adds a scalar Value to the matrix/matrices.
+// AddScalarMatrix function adds a scalar ItemValue to the matrix/matrices.
 func AddScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
@@ -166,7 +166,7 @@ func AddScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T) er
 	return nil
 }
 
-// SubtractScalarMatrix function subtracts a scalar Value from the matrix/matrices.
+// SubtractScalarMatrix function subtracts a scalar ItemValue from the matrix/matrices.
 func SubtractScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
@@ -196,7 +196,7 @@ func SubtractScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]
 	return nil
 }
 
-// MultiplyScalarMatrix function multiply a scalar Value with the matrix/matrices.
+// MultiplyScalarMatrix function multiplies a scalar ItemValue with the matrix/matrices.
 func MultiplyScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
@@ -226,7 +226,7 @@ func MultiplyScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]
 	return nil
 }
 
-// DivideScalarMatrix function the matrix/matrices by the scalar Value.
+// DivideScalarMatrix function the matrix/matrices by the scalar ItemValue.
 func DivideScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
@@ -256,7 +256,7 @@ func DivideScalarMatrix[T float64 | int64](matrix [][]T, scalar T, result [][]T)
 	return nil
 }
 
-// TransposeMatrix function transpose the matrix - swap rows and columns, i.e. rotate the matrix around it's diagonal.
+// TransposeMatrix function transposes the matrix - swap rows and columns, i.e. rotate the matrix around its diagonal.
 func TransposeMatrix[T float64 | int64](matrix [][]T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
@@ -283,7 +283,7 @@ func TransposeMatrix[T float64 | int64](matrix [][]T, result [][]T) error {
 	return nil
 }
 
-// MultiplyMatrix function multiply two matrices.
+// MultiplyMatrix function multiplies two matrices.
 // The matrix1 single slice length must be the same as the number of columns in matrix2/sub-matrices.
 func MultiplyMatrix[T float64 | int64](matrix1 []T, matrix2 [][]T, result []T) error {
 	// initialize the matrix result
@@ -331,12 +331,12 @@ func MultiplyMatrix[T float64 | int64](matrix1 []T, matrix2 [][]T, result []T) e
 	return nil
 }
 
-// MultiplyMatrices function multiply two matrices.
-// The length of each of the matrix1 sub-matrix/rows must match the length of matrix2 (columns).
+// MultiplyMatrices function multiplies two matrices.
+// The length of each matrix1 submatrix/rows must match the length of matrix2 (columns).
 func MultiplyMatrices[T float64 | int64](matrix1 [][]T, matrix2 [][]T, result [][]T) error {
 	// initialize the matrix result
 	result = [][]T{}
-	// validate matrix1 sub-items and matrix2 length, rows/columns matching
+	// validate matrix1 subitems and matrix2 length, rows/columns matching
 	for _, matrix1Val := range matrix1 {
 		if len(matrix1[0]) != len(matrix1Val) {
 			return errors.New(fmt.Sprintf("Length of matrix1 sub-items must be the same [Expected: %v, Got: %v]", len(matrix1[0]), len(matrix1Val)))
