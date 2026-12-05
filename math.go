@@ -25,7 +25,7 @@ func Fibos(num uint) []uint {
 func NaturalNumbers(num uint, cntChannel chan<- uint) {
 	// use channels to implement generator to send/yield/generate natural numbers
 	var cnt uint
-	for cnt = 0; cnt < num; cnt++ {
+	for cnt = range num {
 		cntChannel <- cnt
 	}
 	if cntChannel != nil {
@@ -185,7 +185,7 @@ func PythagorasGen(limit uint, pythagorasChan chan []uint) {
 func NaturalNumbersGen(num uint, naturalChan chan<- uint) {
 	// use channels to implement generator to yield/generate finite natural numbers
 	var cnt uint
-	for cnt = 0; cnt < num; cnt++ {
+	for cnt = range num {
 		naturalChan <- cnt
 	}
 	if naturalChan != nil {

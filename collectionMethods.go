@@ -2,6 +2,7 @@ package mcutils
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -38,12 +39,7 @@ func (arr *GenericSliceType[T]) ArrayContains(queryVal T) bool {
 
 // ArrayContainsCaseSensitive check if a slice of generic type T contains/includes a Value of type T  (for string, it's case-sensitive)
 func (arr *GenericSliceType[T]) ArrayContainsCaseSensitive(str T) bool {
-	for _, a := range arr.Value {
-		if a == str {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr.Value, str)
 }
 
 // ArrayStringContains method check if a slice of string contains/includes a string Value, case-insensitive
@@ -58,51 +54,26 @@ func (arr *StringSliceType) ArrayStringContains(queryVal string) bool {
 
 // ArrayStringContainsCaseSensitive method check if a slice of string contains/includes a string Value, case-sensitive
 func (arr *StringSliceType) ArrayStringContainsCaseSensitive(val string) bool {
-	for _, a := range arr.Value {
-		if a == val {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr.Value, val)
 }
 
 // ArrayIntContains method check if a slice of int contains/includes an int Value
 func (arr *IntSliceType) ArrayIntContains(queryVal int) bool {
-	for _, a := range arr.Value {
-		if a == queryVal {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr.Value, queryVal)
 }
 
 // ArrayFloatContains method check if a slice of int contains/includes a float Value
 func (arr *FloatSliceType) ArrayFloatContains(queryVal float64) bool {
-	for _, a := range arr.Value {
-		if a == queryVal {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr.Value, queryVal)
 }
 
 func (arr *FloatSlice) ArrayFloatContains(queryVal float64) bool {
-	for _, a := range *arr {
-		if a == queryVal {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(*arr, queryVal)
 }
 
 // Any method determines if one or more of the slice-values satisfies the testFunc.
 func (arr *GenericSliceType[T]) Any(testFunc TestFuncType[T]) bool {
-	for _, value := range arr.Value {
-		if testFunc(value) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(arr.Value, testFunc)
 }
 
 // All method determines if all the slice-values satisfies the testFunc.
@@ -215,32 +186,32 @@ func (arr *GenericSliceType[T]) TakeGen(num uint, takeChan chan<- T) {
 func (arr *GenericSliceType[T]) ReverseArray(result []T) {
 	// arr and arrChan must be of the same type: int, float, string, bool
 	result = []T{}
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		result = append(result, arr.Value[i])
+	for _, v := range slices.Backward(arr.Value) {
+		result = append(result, v)
 	}
 }
 
 // ReverseArrayInt method returns the reverse values of the specified array/slice of int.
 func (arr *IntSliceType) ReverseArrayInt(result []int) {
 	result = []int{}
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		result = append(result, arr.Value[i])
+	for _, v := range slices.Backward(arr.Value) {
+		result = append(result, v)
 	}
 }
 
 // ReverseArrayFloat returns the reverse values of the specified array/slice of float64.
 func (arr *FloatSliceType) ReverseArrayFloat(result []float64) {
 	result = []float64{}
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		result = append(result, arr.Value[i])
+	for _, v := range slices.Backward(arr.Value) {
+		result = append(result, v)
 	}
 }
 
 // ReverseArrayGenerator sequentially generates reverse values of the specified array/slice [generic]
 func (arr *GenericSliceType[T]) ReverseArrayGenerator(arrChan chan<- T) {
 	// arr and arrChan must be of the same type: int, float
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		arrChan <- arr.Value[i]
+	for _, v := range slices.Backward(arr.Value) {
+		arrChan <- v
 	}
 	// ends send task to the channel
 	if arrChan != nil {
@@ -250,8 +221,8 @@ func (arr *GenericSliceType[T]) ReverseArrayGenerator(arrChan chan<- T) {
 
 // ReverseArrayIntGen sequentially generates reverse values of the specified array/slice of int.
 func (arr *IntSliceType) ReverseArrayIntGen(arrChan chan<- int) {
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		arrChan <- arr.Value[i]
+	for _, v := range slices.Backward(arr.Value) {
+		arrChan <- v
 	}
 	// ends send task to the channel
 	if arrChan != nil {
@@ -261,8 +232,8 @@ func (arr *IntSliceType) ReverseArrayIntGen(arrChan chan<- int) {
 
 // ReverseArrayFloatGen sequentially generates reverse values of the specified array/slice of float64.
 func (arr *FloatSliceType) ReverseArrayFloatGen(arrChan chan<- float64) {
-	for i := len(arr.Value) - 1; i >= 0; i-- {
-		arrChan <- arr.Value[i]
+	for _, v := range slices.Backward(arr.Value) {
+		arrChan <- v
 	}
 	// ends send task to the channel
 	if arrChan != nil {

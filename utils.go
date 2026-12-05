@@ -11,9 +11,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/abbeymart/mcresponse"
-	"github.com/leekchan/accounting"
-	"golang.org/x/crypto/bcrypt"
 	"log"
 	"math/big"
 	"math/rand"
@@ -22,6 +19,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/abbeymart/mcresponse"
+	"github.com/leekchan/accounting"
+	"golang.org/x/crypto/bcrypt"
 )
 
 // counters
@@ -31,7 +32,7 @@ type CounterValue[T ValueType] struct {
 	Value T   `json:"value"`
 }
 
-type CounterObjectValue[T map[string]interface{} | struct{}] struct {
+type CounterObjectValue[T map[string]any | struct{}] struct {
 	Count int
 	Value T
 }
@@ -46,9 +47,9 @@ type ArrayOfString []string
 type ArrayOfInt []int
 type ArrayOfFloat []float64
 type DataCount map[string]int
-type SliceObjectType[T map[string]interface{}] []T
+type SliceObjectType[T map[string]any] []T
 type CounterResult[T ValueType] map[string]CounterValue[T]
-type ObjectCounterResult[T map[string]interface{} | struct{}] map[string]CounterObjectValue[T]
+type ObjectCounterResult[T map[string]any | struct{}] map[string]CounterObjectValue[T]
 
 // Counter method returns the unique counts of the specified array/slice values[int, float, string and bool]
 func (val ArrayValue[T]) Counter() CounterResult[T] {
@@ -71,7 +72,7 @@ func (val ArrayValue[T]) Counter() CounterResult[T] {
 	return count
 }
 
-// SliceObjectCounter method returns the unique counts of the specified array/slice of map[string]interface{} values
+// SliceObjectCounter method returns the unique counts of the specified array/slice of map[string]any values
 func (val SliceObjectType[T]) SliceObjectCounter() ObjectCounterResult[T] {
 	var count ObjectCounterResult[T]
 	for _, it := range val {
@@ -172,7 +173,8 @@ func SeparatorFieldToCamelCase(text string, sep string) (string, error) {
 	otherWords := ""
 	for _, v := range remainingWords {
 		// transform first letter to upper case and other letters to lowercase
-		otherWords += strings.ToUpper(string(v[0])) + strings.ToLower(v[1:])
+		//otherWords += strings.ToUpper(string(v[0])) + strings.ToLower(v[1:])
+		otherWords = fmt.Sprintf("%v%v", otherWords, strings.ToUpper(string(v[0]))+strings.ToLower(v[1:]))
 	}
 
 	return fmt.Sprintf("%v%v", firstWord, otherWords), nil
@@ -191,7 +193,8 @@ func SeparatorFieldToPascalCase(text string, sep string) (string, error) {
 	allWords := ""
 	for _, v := range textArray {
 		// transform first letter to upper case and other letters to lowercase
-		allWords += strings.ToUpper(string(v[0])) + strings.ToLower(v[1:])
+		//allWords += strings.ToUpper(string(v[0])) + strings.ToLower(v[1:])
+		allWords = fmt.Sprintf("%v%v", allWords, strings.ToUpper(string(v[0]))+strings.ToLower(v[1:]))
 	}
 
 	return fmt.Sprintf("%v", allWords), nil
@@ -270,27 +273,26 @@ func StringToBool(val string) bool {
 		return true
 	} else if intVal, err := strconv.Atoi(strVal); err == nil && intVal > 0 {
 		return true
-	} else {
-		return false
 	}
+
+	return false
 }
 
-func TypeOf(rec interface{}) reflect.Type {
+func TypeOf(rec any) reflect.Type {
 	return reflect.TypeOf(rec)
 }
 
 // ParseRawValues process the raw rows/records from SQL-query
-func ParseRawValues(rawValues [][]byte) ([]interface{}, error) {
+func ParseRawValues(rawValues [][]byte) ([]any, error) {
 	// variables
-	var value interface{}
-	var values []interface{}
+	var value any
+	var values []any
 	// parse the current-raw-values
 	for _, val := range rawValues {
 		if err := json.Unmarshal(val, &value); err != nil {
 			return nil, errors.New(fmt.Sprintf("Error parsing raw-row-ItemValue: %v", err.Error()))
-		} else {
-			values = append(values, value)
 		}
+		values = append(values, value)
 	}
 	return values, nil
 }
@@ -299,7 +301,8 @@ func ParseRawValues(rawValues [][]byte) ([]interface{}, error) {
 func ArrayToSQLStringValues(arr []string) string {
 	result := ""
 	for ind, val := range arr {
-		result += "'" + val + "'"
+		//result += "'" + val + "'"
+		result = fmt.Sprintf("%v%v", result, "'"+val+"'")
 		if ind < len(arr)-1 {
 			result += ", "
 		}
@@ -345,7 +348,7 @@ func ComparePassword2(userPassword string, inputPassword string, cryptCode strin
 	return string(newHash) == userPassword, nil
 }
 
-func GetHashValue(info interface{}, cryptCode string) (string, error) {
+func GetHashValue(info any, cryptCode string) (string, error) {
 	infoStr := []byte(fmt.Sprintf("%v", info) + cryptCode + "\n")
 	h := sha256.New()
 	_, err := h.Write(infoStr)
@@ -385,9 +388,9 @@ func NumFormatter(num *big.Float, precision int) (string, error) {
 	return res, nil
 }
 
-// JsonToStruct converts json input, in []byte, to the equivalent struct data type specification
+// JsonToStruct converts JSON input, in []byte, to the equivalent struct data type specification
 // rec must be a pointer to a type matching the jsonRec
-func JsonToStruct(jsonRec []byte, rec interface{}) error {
+func JsonToStruct(jsonRec []byte, rec any) error {
 	if err := json.Unmarshal(jsonRec, &rec); err == nil {
 		return nil
 	} else {
@@ -395,17 +398,17 @@ func JsonToStruct(jsonRec []byte, rec interface{}) error {
 	}
 }
 
-//type ActionParamType map[string]interface{}
+//type ActionParamType map[string]any
 //type ActionParamsType []ActionParamType
 
-// StructToMapUnderscoreData transform a struct data type to the map[string]interface{} ItemValue type, camelCase fields.
+// StructToMapUnderscoreData transform a struct data type to the map[string]any ItemValue type, camelCase fields.
 // map keys are converted to underscore types to match database-table-field/columns specs
-func StructToMapUnderscoreData(rec interface{}) (map[string]interface{}, error) {
+func StructToMapUnderscoreData(rec any) (map[string]any, error) {
 	// validate recs as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
 	case "struct":
-		dataValue := map[string]interface{}{}
+		dataValue := map[string]any{}
 		v := reflect.ValueOf(rec)
 		typeOfS := v.Type()
 
@@ -421,7 +424,7 @@ func StructToMapUnderscoreData(rec interface{}) (map[string]interface{}, error) 
 }
 
 // TagField returns the field-tag (e.g. table-column-name) for mcorm/db/other tag, for the specified struct data fieldName.
-func TagField(rec interface{}, fieldName string, tag string) (string, error) {
+func TagField(rec any, fieldName string, tag string) (string, error) {
 	// validate recs as struct{} type
 	t := reflect.TypeOf(rec)
 	recType := fmt.Sprintf("%v", t.Kind())
@@ -445,7 +448,7 @@ func TagField(rec interface{}, fieldName string, tag string) (string, error) {
 }
 
 // StructToMap function transforms struct to map. Map keys match the json-fields of the struct data.
-func StructToMap(rec interface{}) (map[string]interface{}, error) {
+func StructToMap(rec any) (map[string]any, error) {
 	// validate recs as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
@@ -454,7 +457,7 @@ func StructToMap(rec interface{}) (map[string]interface{}, error) {
 	default:
 		return nil, errors.New(fmt.Sprintf("rec parameter must be of type struct{}"))
 	}
-	var mapData map[string]interface{}
+	var mapData map[string]any
 	// json record
 	jsonRec, err := json.Marshal(rec)
 	if err != nil {
@@ -469,7 +472,7 @@ func StructToMap(rec interface{}) (map[string]interface{}, error) {
 }
 
 // StructToMapTag function converts struct to map (with key of tag/underscore name), for crud-db-table-record
-func StructToMapTag(rec interface{}, tag string) (map[string]interface{}, error) {
+func StructToMapTag(rec any, tag string) (map[string]any, error) {
 	// validate recs as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
@@ -478,7 +481,7 @@ func StructToMapTag(rec interface{}, tag string) (map[string]interface{}, error)
 	default:
 		return nil, errors.New(fmt.Sprintf("rec parameter must be of type struct{}"))
 	}
-	tagMapData := map[string]interface{}{}
+	tagMapData := map[string]any{}
 	mapData, err := StructToMap(rec)
 	if err != nil {
 		return nil, errors.New(fmt.Sprintf("error computing struct to map: %v", err.Error()))
@@ -495,7 +498,7 @@ func StructToMapTag(rec interface{}, tag string) (map[string]interface{}, error)
 }
 
 // StructToMapUnderscore converts struct to map (underscore_fields), for crud-db-table-record
-func StructToMapUnderscore(rec interface{}) (map[string]interface{}, error) {
+func StructToMapUnderscore(rec any) (map[string]any, error) {
 	// validate recs as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
@@ -505,7 +508,7 @@ func StructToMapUnderscore(rec interface{}) (map[string]interface{}, error) {
 		return nil, errors.New(fmt.Sprintf("rec parameter must be of type struct{}"))
 	}
 
-	caseUnderscoreMapData := map[string]interface{}{}
+	caseUnderscoreMapData := map[string]any{}
 	mapData, err := StructToMap(rec)
 	if err != nil {
 		return nil, errors.New(fmt.Sprintf("error computing struct to map: %v", err.Error()))
@@ -518,14 +521,14 @@ func StructToMapUnderscore(rec interface{}) (map[string]interface{}, error) {
 }
 
 // MapToMapUnderscore converts map camelCase-fields to underscore-fields
-func MapToMapUnderscore(rec interface{}) (map[string]interface{}, error) {
+func MapToMapUnderscore(rec any) (map[string]any, error) {
 	// validate recs as map type
-	recMap, ok := rec.(map[string]interface{})
+	recMap, ok := rec.(map[string]any)
 	if !ok || recMap == nil {
-		return nil, errors.New(fmt.Sprintf("rec parameter must be of type map[string]interface{}"))
+		return nil, errors.New(fmt.Sprintf("rec parameter must be of type map[string]any"))
 	}
 
-	uMapData := map[string]interface{}{}
+	uMapData := map[string]any{}
 	// compose uMapData
 	for key, val := range recMap {
 		uMapData[CaseFieldToUnderscore(key)] = val
@@ -534,19 +537,19 @@ func MapToMapUnderscore(rec interface{}) (map[string]interface{}, error) {
 }
 
 // MapUnderscoreToMapCamelCase converts map underscore-fields to camelCase-fields
-func MapUnderscoreToMapCamelCase(rec interface{}, sep string) (map[string]interface{}, error) {
+func MapUnderscoreToMapCamelCase(rec any, sep string) (map[string]any, error) {
 	// validate acceptable separators [" ", "_", "__", ".", "|"]
 	sepArr := PermittedSeparators
 	if !ArrayContains(sepArr, sep) {
 		return nil, errors.New(fmt.Sprintf("missing or unacceptable separator: %v | Acceptable-separators: %v", sep, strings.Join(sepArr, ", ")))
 	}
 	// validate recs as map type
-	recMap, ok := rec.(map[string]interface{})
+	recMap, ok := rec.(map[string]any)
 	if !ok || recMap == nil {
-		return nil, errors.New(fmt.Sprintf("rec parameter must be of type map[string]interface{}"))
+		return nil, errors.New(fmt.Sprintf("rec parameter must be of type map[string]any"))
 	}
 
-	uMapData := map[string]interface{}{}
+	uMapData := map[string]any{}
 	// compose uMapData
 	for key, val := range recMap {
 		if strings.Contains(key, sep) {
@@ -564,14 +567,14 @@ func MapUnderscoreToMapCamelCase(rec interface{}, sep string) (map[string]interf
 }
 
 // ArrayMapToMapUnderscore converts slice of map to map with underscore keys/fields.
-func ArrayMapToMapUnderscore(rec interface{}) ([]map[string]interface{}, error) {
+func ArrayMapToMapUnderscore(rec any) ([]map[string]any, error) {
 	// validate recs as []map type
-	arrayMap, ok := rec.([]map[string]interface{})
+	arrayMap, ok := rec.([]map[string]any)
 	if !ok || arrayMap == nil {
-		return nil, errors.New(fmt.Sprintf("rec parameter must be of type []map[string]interface{}"))
+		return nil, errors.New(fmt.Sprintf("rec parameter must be of type []map[string]any"))
 	}
 
-	var uArrayMapData []map[string]interface{}
+	var uArrayMapData []map[string]any
 	// compose underscoreMapData
 	for _, mapRec := range arrayMap {
 		uMapData, err := MapToMapUnderscore(mapRec)
@@ -585,7 +588,7 @@ func ArrayMapToMapUnderscore(rec interface{}) ([]map[string]interface{}, error) 
 }
 
 // StructToFieldValues converts struct to record fields(underscore) and associated values - columns and values.
-func StructToFieldValues(rec interface{}) (tableFields []string, fieldValues []interface{}, err error) {
+func StructToFieldValues(rec any) (tableFields []string, fieldValues []any, err error) {
 	// validate recs as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
@@ -595,7 +598,7 @@ func StructToFieldValues(rec interface{}) (tableFields []string, fieldValues []i
 		return nil, nil, errors.New(fmt.Sprintf("rec parameter must be of type struct{}"))
 	}
 	//var tableFields []string
-	//var fieldValues []interface{}
+	//var fieldValues []any
 	mapDataValue, err := StructToMap(rec)
 	if err != nil {
 		return nil, nil, errors.New("error computing struct to map")
@@ -609,7 +612,7 @@ func StructToFieldValues(rec interface{}) (tableFields []string, fieldValues []i
 }
 
 // ArrayMapToStruct converts []map/actParams to []struct/model-type
-func ArrayMapToStruct(actParams []map[string]interface{}, recs interface{}) (interface{}, error) {
+func ArrayMapToStruct(actParams []map[string]any, recs any) (any, error) {
 	// validate recs as slice / []struct{} type
 	recsType := fmt.Sprintf("%v", reflect.TypeOf(recs).Kind())
 	switch recsType {
@@ -619,7 +622,7 @@ func ArrayMapToStruct(actParams []map[string]interface{}, recs interface{}) (int
 		return nil, errors.New(fmt.Sprintf("recs parameter must be of type []struct{}: %v", recsType))
 	}
 	switch rType := recs.(type) {
-	case []interface{}:
+	case []any:
 		for i, val := range rType {
 			// validate each record as struct type
 			recType := fmt.Sprintf("%v", reflect.TypeOf(val).Kind())
@@ -647,7 +650,7 @@ func ArrayMapToStruct(actParams []map[string]interface{}, recs interface{}) (int
 }
 
 // MapToStruct converts map to struct
-func MapToStruct(mapRecord map[string]interface{}, rec interface{}) (interface{}, error) {
+func MapToStruct(mapRecord map[string]any, rec any) (any, error) {
 	// validate rec as struct{} type
 	recType := fmt.Sprintf("%v", reflect.TypeOf(rec).Kind())
 	switch recType {
@@ -688,8 +691,8 @@ func GetParamsMessage(msgObject MessageObject) mcresponse.ResponseMessage {
 
 // ConvertJsonStringToMapValue converts the db-json-string-ItemValue to the map-type.
 // Returns map ItemValue on success, or on error, returns map nil-ItemValue and error.
-func ConvertJsonStringToMapValue(jsonStr string) (map[string]interface{}, error) {
-	mapVal := map[string]interface{}{}
+func ConvertJsonStringToMapValue(jsonStr string) (map[string]any, error) {
+	mapVal := map[string]any{}
 	jErr := json.Unmarshal([]byte(jsonStr), &mapVal)
 	if jErr != nil {
 		return nil, jErr
@@ -699,7 +702,7 @@ func ConvertJsonStringToMapValue(jsonStr string) (map[string]interface{}, error)
 
 // ConvertJsonStringToTypeValue converts the db-json-string-ItemValue to the base-type.
 // On success, store the transformed/converted ItemValue to the base-type address (typePointer).
-func ConvertJsonStringToTypeValue(jsonStr string, typePointer interface{}) error {
+func ConvertJsonStringToTypeValue(jsonStr string, typePointer any) error {
 	jErr := json.Unmarshal([]byte(jsonStr), typePointer)
 	if jErr != nil {
 		return jErr
@@ -709,7 +712,7 @@ func ConvertJsonStringToTypeValue(jsonStr string, typePointer interface{}) error
 
 // ConvertJsonBase64StringToTypeValue converts the db-json-string-ItemValue to the base-type.
 // On success, store and returns the transformed/converted ItemValue to the base-type address (typePointer).
-func ConvertJsonBase64StringToTypeValue(base64Str interface{}, typePointer interface{}) (interface{}, error) {
+func ConvertJsonBase64StringToTypeValue(base64Str any, typePointer any) (any, error) {
 	// assert the base64String ItemValue as of string-type
 	strVal, ok := base64Str.(string)
 	if !ok {
@@ -730,8 +733,8 @@ func ConvertJsonBase64StringToTypeValue(base64Str interface{}, typePointer inter
 
 // ConvertJsonBase64StringToMap converts the db-json-string-ItemValue to the map-type
 // On success, returns the resulting map-ItemValue.
-func ConvertJsonBase64StringToMap(base64Str interface{}) (map[string]interface{}, error) {
-	mapVal := map[string]interface{}{}
+func ConvertJsonBase64StringToMap(base64Str any) (map[string]any, error) {
+	mapVal := map[string]any{}
 	strVal, ok := base64Str.(string)
 	if !ok {
 		return nil, errors.New(fmt.Sprintf("unable to convert base64-string [%v] to string", base64Str))
@@ -759,8 +762,8 @@ func ConvertStringToBase64Str(fileContent string) string {
 
 // ExcludeEmptyIdFromMapRecord excludes id field with zero ItemValue("").
 // Return the map record with id fields removed.
-func ExcludeEmptyIdFromMapRecord(rec map[string]interface{}) map[string]interface{} {
-	mapVal := map[string]interface{}{}
+func ExcludeEmptyIdFromMapRecord(rec map[string]any) map[string]any {
+	mapVal := map[string]any{}
 	for key, val := range rec {
 		if key == "id" && (val == nil || val == "") {
 			continue
@@ -772,8 +775,8 @@ func ExcludeEmptyIdFromMapRecord(rec map[string]interface{}) map[string]interfac
 
 // ExcludeFieldFromMapRecord excludes the specified field name from the map record.
 // Return the map record with the specified field removed.
-func ExcludeFieldFromMapRecord(rec map[string]interface{}, field string) map[string]interface{} {
-	mapVal := map[string]interface{}{}
+func ExcludeFieldFromMapRecord(rec map[string]any, field string) map[string]any {
+	mapVal := map[string]any{}
 	for key, val := range rec {
 		if key == field {
 			continue
@@ -785,10 +788,10 @@ func ExcludeFieldFromMapRecord(rec map[string]interface{}, field string) map[str
 
 // ExcludeEmptyIdFields excludes fields with name id or ending with Id/ID/iD, with zero ItemValue("").
 // Return the map record with id fields removed.
-func ExcludeEmptyIdFields(recs []map[string]interface{}) []map[string]interface{} {
-	var mapValues []map[string]interface{}
+func ExcludeEmptyIdFields(recs []map[string]any) []map[string]any {
+	var mapValues []map[string]any
 	for _, rec := range recs {
-		mapVal := map[string]interface{}{}
+		mapVal := map[string]any{}
 		for key, val := range rec {
 			if (key == "id" || strings.HasSuffix(strings.ToLower(key), "id")) && (val == nil || val == "") {
 				continue
@@ -808,7 +811,8 @@ func ComputeTaskDuration(start time.Time, end time.Time) int64 {
 // RandomString generates random string of characters and numbers
 func RandomString(n int) string {
 	var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-	rand.Seed(time.Now().UnixNano())
+	//rand.Seed(time.Now().UnixNano())
+	rand.New(rand.NewSource(time.Now().UnixNano()))
 	s := make([]rune, n)
 	for i := range s {
 		s[i] = letters[rand.Intn(len(letters))]
@@ -818,7 +822,8 @@ func RandomString(n int) string {
 
 // RandomNumbers generates random numbers using rand.Perm and returns []int as string
 func RandomNumbers(n int) string {
-	rand.Seed(time.Now().UnixNano())
+	//rand.Seed(time.Now().UnixNano())
+	rand.New(rand.NewSource(time.Now().UnixNano()))
 	v := rand.Perm(n)
 	var vString []string
 	for _, item := range v {

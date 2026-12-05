@@ -4,18 +4,18 @@
 
 package mcutils
 
-type LocaleContent map[string]interface{}
+type LocaleContent map[string]any
 
-type Locale map[string]interface{}
+type Locale map[string]any
 
-type LocaleFilesType map[string]Locale // key => language ("en-US", "en-CA", "yoruba", "fr-CA", "fr-FR" etc.
+type LocaleFilesType map[string]Locale // key => language ("en-US", "en-CA", "yoruba", "fr-CA", "fr-FR" etc.)
 
 type LocaleOptions struct {
 	LocaleType string
 	Language   string
 }
 
-type LocaleFunc func(val interface{}) interface{}
+type LocaleFunc func(val any) any
 
 type LocaleValueType interface {
 	ValueType | LocaleFunc
@@ -32,7 +32,7 @@ type ValueType interface {
 }
 
 type ValueTypeSlice interface {
-	[]string | int | []int64 | []float64 | float32 | []bool | []map[string]interface{}
+	[]string | int | []int64 | []float64 | float32 | []bool | []map[string]any
 }
 
 type Number interface {
@@ -41,7 +41,7 @@ type Number interface {
 
 type TestFuncType[T ValueType] func(val T) bool
 
-type ObjectType map[string]interface{}
+type ObjectType map[string]any
 
 // types
 

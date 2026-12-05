@@ -2,6 +2,7 @@ package mcutils
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -39,12 +40,7 @@ func ArrayContains[T ValueType](arr []T, str T) bool {
 
 // ArrayContainsCaseSensitive check if a slice of generic type T contains/includes a ItemValue of type T  (for string, it's case-sensitive)
 func ArrayContainsCaseSensitive[T ValueType](arr []T, str T) bool {
-	for _, a := range arr {
-		if a == str {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr, str)
 }
 
 // ArrayStringContains check if a slice of string contains/includes a string ItemValue, case-insensitive
@@ -59,42 +55,22 @@ func ArrayStringContains(arr []string, val string) bool {
 
 // ArrayStringContainsCaseSensitive check if a slice of string contains/includes a string ItemValue, case-sensitive
 func ArrayStringContainsCaseSensitive(arr []string, val string) bool {
-	for _, a := range arr {
-		if a == val {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr, val)
 }
 
 // ArrayIntContains check if a slice of int contains/includes an int ItemValue
 func ArrayIntContains(arr []int, val int) bool {
-	for _, a := range arr {
-		if a == val {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr, val)
 }
 
 // ArrayFloatContains check if a slice of int contains/includes a float ItemValue
 func ArrayFloatContains(arr []float64, str float64) bool {
-	for _, a := range arr {
-		if a == str {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(arr, str)
 }
 
 // Any function determines if one or more of the slice-values satisfies the testFunc.
 func Any[T ValueType](arr []T, testFunc TestFuncType[T]) bool {
-	for _, value := range arr {
-		if testFunc(value) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(arr, testFunc)
 }
 
 // All function determines if all the slice-values satisfies the testFunc.
@@ -210,32 +186,32 @@ func TakeGen[T ValueType](num uint, arr []T, takeChan chan<- T) {
 func ReverseArray[T ValueType](arr []T, result []T) {
 	// arr and arrChan must be of the same type: int, float
 	result = []T{}
-	for i := len(arr) - 1; i >= 0; i-- {
-		result = append(result, arr[i])
+	for _, a := range slices.Backward(arr) {
+		result = append(result, a)
 	}
 }
 
 // ReverseArrayInt returns the reverse values of the specified array/slice of int.
 func ReverseArrayInt(arr []int, result []int) {
 	result = []int{}
-	for i := len(arr) - 1; i >= 0; i-- {
-		result = append(result, arr[i])
+	for _, a := range slices.Backward(arr) {
+		result = append(result, a)
 	}
 }
 
 // ReverseArrayFloat returns the reverse values of the specified array/slice of float64.
 func ReverseArrayFloat(arr []float64, result []float64) {
 	result = []float64{}
-	for i := len(arr) - 1; i >= 0; i-- {
-		result = append(result, arr[i])
+	for _, a := range slices.Backward(arr) {
+		result = append(result, a)
 	}
 }
 
 // ReverseArrayGenerator sequentially generates reverse values of the specified array/slice [generic]
 func ReverseArrayGenerator[T ValueType](arr []T, arrChan chan<- T) {
 	// arr and arrChan must be of the same type: int, float
-	for i := len(arr) - 1; i >= 0; i-- {
-		arrChan <- arr[i]
+	for _, a := range slices.Backward(arr) {
+		arrChan <- a
 	}
 	// ends send task to the channel
 	if arrChan != nil {
@@ -245,8 +221,8 @@ func ReverseArrayGenerator[T ValueType](arr []T, arrChan chan<- T) {
 
 // ReverseArrayIntGen sequentially generates reverse values of the specified array/slice of int.
 func ReverseArrayIntGen(arr []int, arrChan chan<- int) {
-	for i := len(arr) - 1; i >= 0; i-- {
-		arrChan <- arr[i]
+	for _, a := range slices.Backward(arr) {
+		arrChan <- a
 	}
 	// ends send task to the channel
 	if arrChan != nil {
@@ -256,8 +232,8 @@ func ReverseArrayIntGen(arr []int, arrChan chan<- int) {
 
 // ReverseArrayFloatGen sequentially generates reverse values of the specified array/slice of float64.
 func ReverseArrayFloatGen(arr []float64, arrChan chan<- float64) {
-	for i := len(arr) - 1; i >= 0; i-- {
-		arrChan <- arr[i]
+	for _, a := range slices.Backward(arr) {
+		arrChan <- a
 	}
 	// ends send task to the channel
 	if arrChan != nil {
